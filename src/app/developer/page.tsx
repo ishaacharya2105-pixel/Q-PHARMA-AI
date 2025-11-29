@@ -33,12 +33,6 @@ export default function DeveloperPage() {
   const curlCommand = useMemo(() => {
     // A simplified representation. In a real app, you'd use the actual API endpoint.
     const API_URL = "/api/predict";
-    const payload = JSON.stringify({
-      ...formValues,
-      // The pauliZExpectationValues are dynamically generated on the server action,
-      // so we don't include them here. This is a mock representation for the cURL.
-    }, null, 2);
-
     return `curl -X POST "${API_URL}" \\
 -H "Content-Type: application/json" \\
 -H "Authorization: Bearer YOUR_API_KEY" \\
