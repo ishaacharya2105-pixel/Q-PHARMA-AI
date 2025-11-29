@@ -1,4 +1,3 @@
-
 'use client';
 
 import {
@@ -60,15 +59,15 @@ export default function ResearchPage() {
               →
             </div>
             <div className="flex flex-wrap gap-4 justify-center">
-              <div className="flex items-center gap-2 p-2 border rounded-lg bg-card-dark">
+              <div className="flex items-center gap-2 p-2 border rounded-lg bg-card">
                 <Thermometer className="w-5 h-5 text-primary" />
                 <span className="text-sm">Polarity</span>
               </div>
-              <div className="flex items-center gap-2 p-2 border rounded-lg bg-card-dark">
+              <div className="flex items-center gap-2 p-2 border rounded-lg bg-card">
                 <Scale className="w-5 h-5 text-primary" />
                 <span className="text-sm">Molecular Weight</span>
               </div>
-              <div className="flex items-center gap-2 p-2 border rounded-lg bg-card-dark">
+              <div className="flex items-center gap-2 p-2 border rounded-lg bg-card">
                 <Zap className="w-5 h-5 text-primary" />
                 <span className="text-sm">Binding Energy</span>
               </div>
@@ -137,7 +136,6 @@ export default function ResearchPage() {
                  </div>
             </CardContent>
           </Card>
-        </Card>
       </div>
 
        <div className="text-center mt-20">
