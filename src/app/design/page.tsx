@@ -1,7 +1,8 @@
+
 "use client";
 
 import { useState, useEffect, useActionState } from "react";
-import { Loader2, Terminal, Search, PencilRuler } from "lucide-react";
+import { Loader2, Terminal, PencilRuler } from "lucide-react";
 import {
   LineChart,
   Line,
@@ -50,6 +51,7 @@ export default function DesignPage() {
     bindingEnergy: -5,
   });
   const [chartData, setChartData] = useState<Array<{step: number; value: number}>>([]);
+  const [designInfluence, setDesignInfluence] = useState(0);
   
   const predictionInitialState: PredictionState = { data: null, error: null };
   const [predictionState, predictionAction, isPredictionPending] = useActionState(getPrediction, predictionInitialState);
@@ -65,6 +67,7 @@ export default function DesignPage() {
             molecularWeight: drugDesignState.data?.molecularWeight ?? prev.molecularWeight,
             bindingEnergy: drugDesignState.data?.bindingEnergy ?? prev.bindingEnergy
         }));
+        setDesignInfluence(drugDesignState.data.generatedDrugName.length / 10);
     }
     if (drugDesignState.error) {
         toast({
@@ -78,17 +81,18 @@ export default function DesignPage() {
   useEffect(() => {
     const data = [];
     for (let i = 0; i < 10; i++) {
-      const base = Math.sin(i * formValues.polarity / 50);
-      const noise = (Math.random() - 0.5) * 0.2;
-      const weightEffect = 1 - (formValues.molecularWeight / 1000);
-      const energyEffect = 1 + (formValues.bindingEnergy / 10);
+      // Different calculation for the design page
+      const base = Math.cos(i * (formValues.polarity + designInfluence) / 60); 
+      const noise = (Math.random() - 0.5) * 0.15;
+      const weightEffect = 1 - (formValues.molecularWeight / 1200);
+      const energyEffect = 1 + (formValues.bindingEnergy / 12);
       data.push({
         step: i,
         value: parseFloat((base * weightEffect * energyEffect + noise).toFixed(4)),
       });
     }
     setChartData(data);
-  }, [formValues]);
+  }, [formValues, designInfluence]);
 
 
   const handleSliderChange =
@@ -97,6 +101,13 @@ export default function DesignPage() {
     };
     
   const isPending = isPredictionPending || isDrugDesignPending;
+
+  // Modified props for the visualizer to make it look different
+  const visualizerProps = {
+      polarity: formValues.polarity + designInfluence * 5,
+      molecularWeight: formValues.molecularWeight - designInfluence * 20,
+      bindingEnergy: formValues.bindingEnergy - designInfluence
+  }
 
   return (
     <div className="container py-12">
@@ -211,7 +222,7 @@ export default function DesignPage() {
         </Card>
 
         <div className="space-y-8">
-          <QuantumCircuitVisualizer {...formValues} />
+          <QuantumCircuitVisualizer {...visualizerProps} />
           <Card>
             <CardHeader>
               <CardTitle>Circuit Output</CardTitle>
