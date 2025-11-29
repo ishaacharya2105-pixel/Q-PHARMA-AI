@@ -231,15 +231,6 @@ export default function DeveloperPage() {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <Alert>
-                <Terminal className="h-4 w-4" />
-                <AlertTitle>Note</AlertTitle>
-                <AlertDescription>
-                  The URL in this example is a placeholder. To get your own API
-                  endpoint, you would typically deploy a backend service (e.g.,
-                  a Firebase Cloud Function or a service on Cloud Run).
-                </AlertDescription>
-              </Alert>
               <CurlBlock {...formValues} pauliZExpectationValues={pauliZ} />
             </CardContent>
           </Card>
