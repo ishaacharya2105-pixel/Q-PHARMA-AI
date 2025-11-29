@@ -71,17 +71,6 @@ export default function DemoPage() {
       setFormValues((prev) => ({ ...prev, [name]: value[0] }));
     };
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const formData = new FormData(event.currentTarget);
-    formData.set(
-      "pauliZExpectationValues",
-      JSON.stringify(chartData.map((d) => d.value))
-    );
-    formAction(formData);
-  };
-  
-
   return (
     <div className="container py-12">
       <div className="text-center mb-12">
@@ -103,7 +92,12 @@ export default function DemoPage() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <form onSubmit={handleSubmit} className="space-y-8">
+            <form action={formAction} className="space-y-8">
+              <input
+                type="hidden"
+                name="pauliZExpectationValues"
+                value={JSON.stringify(chartData.map((d) => d.value))}
+              />
               <div className="space-y-4">
                 <Label htmlFor="polarity">
                   Polarity: {formValues.polarity.toFixed(2)}
