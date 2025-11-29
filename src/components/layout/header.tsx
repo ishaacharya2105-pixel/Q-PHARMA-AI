@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { Beaker, Bot, Code, TestTube2 } from "lucide-react";
+import { Beaker, Bot, Code, TestTube2, PencilRuler } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 
 const navLinks = [
   { href: "/demo", label: "Demo", icon: TestTube2 },
+  { href: "/design", label: "Design", icon: PencilRuler },
   { href: "/research", label: "Research", icon: Beaker },
   { href: "/developer", label: "API", icon: Code },
 ];
