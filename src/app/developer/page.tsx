@@ -30,21 +30,6 @@ export default function DeveloperPage() {
     initialState
   );
 
-  const curlCommand = useMemo(() => {
-    // A simplified representation. In a real app, you'd use the actual API endpoint.
-    const API_URL = "/api/predict";
-    return `curl -X POST "${API_URL}" \\
--H "Content-Type: application/json" \\
--H "Authorization: Bearer YOUR_API_KEY" \\
--d '${JSON.stringify({ ...formValues, pauliZExpectationValues: "[...]" })}'`;
-  }, [formValues]);
-
-  const handleSliderChange =
-    (name: keyof typeof formValues) => (value: number[]) => {
-      setFormValues((prev) => ({ ...prev, [name]: value[0] }));
-    };
-    
-  // We need to generate a dummy value for the form.
   const [pauliZ, setPauliZ] = useState<string>("[]");
   useEffect(() => {
     const data = [];
@@ -59,6 +44,23 @@ export default function DeveloperPage() {
     }
     setPauliZ(JSON.stringify(data));
   }, [formValues]);
+  
+  const curlCommand = useMemo(() => {
+    const API_URL = "/api/predict"; // This is a placeholder
+    const requestBody = {
+       ...formValues,
+       pauliZExpectationValues: JSON.parse(pauliZ)
+    };
+    return `curl -X POST "${API_URL}" \\
+-H "Content-Type: application/json" \\
+-H "Authorization: Bearer YOUR_API_KEY" \\
+-d '${JSON.stringify(requestBody, null, 2)}'`;
+  }, [formValues, pauliZ]);
+
+  const handleSliderChange =
+    (name: keyof typeof formValues) => (value: number[]) => {
+      setFormValues((prev) => ({ ...prev, [name]: value[0] }));
+    };
 
   return (
     <div className="container py-12">
@@ -82,9 +84,10 @@ export default function DeveloperPage() {
           </CardHeader>
           <CardContent>
             <form action={formAction} className="space-y-8">
-              {/* This is a dummy value for the form submission as it's generated on the fly on the demo page.
-                  In a real API explorer, you might have a dedicated input for this. */}
               <input type="hidden" name="pauliZExpectationValues" value={pauliZ} />
+              <input type="hidden" name="polarity" value={formValues.polarity} />
+              <input type="hidden" name="molecularWeight" value={formValues.molecularWeight} />
+              <input type="hidden" name="bindingEnergy" value={formValues.bindingEnergy} />
 
               <div className="space-y-4">
                 <Label htmlFor="polarity">
@@ -92,7 +95,6 @@ export default function DeveloperPage() {
                 </Label>
                 <Slider
                   id="polarity"
-                  name="polarity"
                   min={0}
                   max={100}
                   step={0.1}
@@ -108,7 +110,6 @@ export default function DeveloperPage() {
                 </Label>
                 <Slider
                   id="molecularWeight"
-                  name="molecularWeight"
                   min={100}
                   max={1000}
                   step={0.1}
@@ -124,7 +125,6 @@ export default function DeveloperPage() {
                 </Label>
                 <Slider
                   id="bindingEnergy"
-                  name="bindingEnergy"
                   min={-20}
                   max={0}
                   step={0.1}

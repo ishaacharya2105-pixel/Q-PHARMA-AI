@@ -98,13 +98,15 @@ export default function DemoPage() {
                 name="pauliZExpectationValues"
                 value={JSON.stringify(chartData.map((d) => d.value))}
               />
+              <input type="hidden" name="polarity" value={formValues.polarity} />
+              <input type="hidden" name="molecularWeight" value={formValues.molecularWeight} />
+              <input type="hidden" name="bindingEnergy" value={formValues.bindingEnergy} />
               <div className="space-y-4">
                 <Label htmlFor="polarity">
                   Polarity: {formValues.polarity.toFixed(2)}
                 </Label>
                 <Slider
                   id="polarity"
-                  name="polarity"
                   min={0}
                   max={100}
                   step={0.1}
@@ -120,7 +122,6 @@ export default function DemoPage() {
                 </Label>
                 <Slider
                   id="molecularWeight"
-                  name="molecularWeight"
                   min={100}
                   max={1000}
                   step={1}
@@ -136,7 +137,6 @@ export default function DemoPage() {
                 </Label>
                 <Slider
                   id="bindingEnergy"
-                  name="bindingEnergy"
                   min={-20}
                   max={0}
                   step={0.1}
