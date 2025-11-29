@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from "next/link";
@@ -21,7 +22,7 @@ export function Header() {
           <Bot className="h-6 w-6 text-primary" />
           <span className="font-bold text-lg">Q-Pharma AI</span>
         </Link>
-        <nav className="flex items-center gap-4 text-sm lg:gap-6">
+        <nav className="flex items-center gap-6 text-sm lg:gap-8">
           {navLinks.map(({ href, label, icon: Icon }) => (
             <Link
               key={href}
