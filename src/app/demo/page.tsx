@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, useEffect, useActionState } from "react";
-import { Loader2, Terminal } from "lucide-react";
+import { useState, useEffect, useActionState, useOptimistic } from "react";
+import { Loader2, Terminal, Search } from "lucide-react";
 import {
   LineChart,
   Line,
@@ -22,7 +22,7 @@ import {
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
 import { QuantumCircuitVisualizer } from "@/components/quantum-visualizer";
-import { getPrediction, type PredictionState } from "./actions";
+import { getPrediction, type PredictionState, getDrugInfoAction, type DrugInfoState } from "./actions";
 import {
   ChartContainer,
   ChartTooltip,
@@ -31,6 +31,8 @@ import {
 } from "@/components/ui/chart";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { cn } from "@/lib/utils";
+import { Input } from "@/components/ui/input";
+import { useToast } from "@/hooks/use-toast";
 
 const chartConfig = {
   value: {
@@ -40,6 +42,7 @@ const chartConfig = {
 } satisfies ChartConfig;
 
 export default function DemoPage() {
+  const { toast } = useToast();
   const [formValues, setFormValues] = useState({
     polarity: 50,
     molecularWeight: 300,
@@ -47,8 +50,29 @@ export default function DemoPage() {
   });
   const [chartData, setChartData] = useState<Array<{step: number; value: number}>>([]);
   
-  const initialState: PredictionState = { data: null, error: null };
-  const [state, formAction, isPending] = useActionState(getPrediction, initialState);
+  const predictionInitialState: PredictionState = { data: null, error: null };
+  const [predictionState, predictionAction, isPredictionPending] = useActionState(getPrediction, predictionInitialState);
+
+  const drugInfoInitialState: DrugInfoState = { data: null, error: null };
+  const [drugInfoState, drugInfoAction, isDrugInfoPending] = useActionState(getDrugInfoAction, drugInfoInitialState);
+
+  useEffect(() => {
+    if (drugInfoState.data) {
+        setFormValues(prev => ({
+            ...prev,
+            polarity: drugInfoState.data?.polarity ?? prev.polarity,
+            molecularWeight: drugInfoState.data?.molecularWeight ?? prev.molecularWeight,
+            bindingEnergy: drugInfoState.data?.bindingEnergy ?? prev.bindingEnergy
+        }));
+    }
+    if (drugInfoState.error) {
+        toast({
+            variant: "destructive",
+            title: "Error fetching drug data",
+            description: drugInfoState.error,
+        });
+    }
+  }, [drugInfoState, toast]);
 
   useEffect(() => {
     const data = [];
@@ -70,6 +94,8 @@ export default function DemoPage() {
     (name: keyof typeof formValues) => (value: number[]) => {
       setFormValues((prev) => ({ ...prev, [name]: value[0] }));
     };
+    
+  const isPending = isPredictionPending || isDrugInfoPending;
 
   return (
     <div className="container py-12">
@@ -78,7 +104,7 @@ export default function DemoPage() {
           Interactive Quantum Model
         </h1>
         <p className="mt-3 max-w-2xl mx-auto text-xl text-foreground/80 sm:mt-4">
-          Adjust the molecular descriptors to see how they affect the quantum
+          Search for a drug or adjust the molecular descriptors to see how they affect the quantum
           circuit and the predicted drug activity.
         </p>
       </div>
@@ -88,11 +114,18 @@ export default function DemoPage() {
           <CardHeader>
             <CardTitle>Molecular Descriptors</CardTitle>
             <CardDescription>
-              Slide to adjust input values for the simulation.
+              Search for a drug or slide to adjust input values for the simulation.
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <form action={formAction} className="space-y-8">
+            <form action={drugInfoAction} className="flex gap-2 mb-6">
+                <Input name="drugName" placeholder="e.g., Aspirin, Ibuprofen..." disabled={isPending} />
+                <Button type="submit" variant="outline" size="icon" disabled={isPending}>
+                    {isDrugInfoPending ? <Loader2 className="animate-spin" /> : <Search />}
+                    <span className="sr-only">Search</span>
+                </Button>
+            </form>
+            <form action={predictionAction} className="space-y-8">
               <input
                 type="hidden"
                 name="pauliZExpectationValues"
@@ -107,7 +140,7 @@ export default function DemoPage() {
                 </Label>
                 <Slider
                   id="polarity"
-                  min={0}
+                  min={-10}
                   max={100}
                   step={0.1}
                   value={[formValues.polarity]}
@@ -151,7 +184,7 @@ export default function DemoPage() {
                 className="w-full bg-accent text-accent-foreground hover:bg-accent/90"
                 disabled={isPending}
               >
-                {isPending ? (
+                {isPredictionPending ? (
                   <>
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                     Analyzing...
@@ -215,37 +248,37 @@ export default function DemoPage() {
             </CardContent>
           </Card>
 
-          {(state.data || state.error) && (
+          {(predictionState.data || predictionState.error) && (
             <Card className="bg-gradient-to-br from-card to-blue-950/20">
               <CardHeader>
                 <CardTitle>AI Prediction</CardTitle>
               </CardHeader>
               <CardContent>
-                {state.error && (
+                {predictionState.error && (
                   <Alert variant="destructive">
                     <Terminal className="h-4 w-4" />
                     <AlertTitle>Error</AlertTitle>
-                    <AlertDescription>{state.error}</AlertDescription>
+                    <AlertDescription>{predictionState.error}</AlertDescription>
                   </Alert>
                 )}
-                {state.data && (
+                {predictionState.data && (
                   <div className="space-y-4">
                     <div className="flex items-baseline gap-4">
                       <p className="text-lg">Predicted Activity:</p>
                       <p
                         className={cn("text-2xl font-bold", {
-                          "text-accent": state.data.activityLevel === "High",
-                          "text-primary": state.data.activityLevel === "Medium",
-                          "text-destructive": state.data.activityLevel === "Low",
+                          "text-accent": predictionState.data.activityLevel === "High",
+                          "text-primary": predictionState.data.activityLevel === "Medium",
+                          "text-destructive": predictionState.data.activityLevel === "Low",
                         })}
                       >
-                        {state.data.activityLevel}
+                        {predictionState.data.activityLevel}
                       </p>
                     </div>
                     <div>
                       <h4 className="font-semibold mb-2">Reasoning:</h4>
                       <p className="text-foreground/80">
-                        {state.data.reasoning}
+                        {predictionState.data.reasoning}
                       </p>
                     </div>
                   </div>
