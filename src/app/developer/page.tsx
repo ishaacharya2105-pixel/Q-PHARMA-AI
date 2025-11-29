@@ -1,7 +1,8 @@
+
 "use client";
 
 import { useState, useActionState, useMemo, useEffect } from "react";
-import { Loader2, Terminal, Info, Search } from "lucide-react";
+import { Loader2, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -12,16 +13,11 @@ import {
 } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
-import {
-  getPrediction,
-  type PredictionState,
-  getDrugInfoAction,
-  type DrugInfoState,
-} from "@/app/demo/actions";
+import { getPrediction, type PredictionState, getDrugInfoAction, type DrugInfoState } from "@/app/demo/actions";
 import { CodeBlock } from "@/components/code-block";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
+import { CurlBlock } from "@/components/curl-block";
 
 export default function DeveloperPage() {
   const { toast } = useToast();
@@ -30,16 +26,14 @@ export default function DeveloperPage() {
     molecularWeight: 450.2,
     bindingEnergy: -12.5,
   });
+  
+  const [pauliZ, setPauliZ] = useState<string>("[]");
 
   const predictionInitialState: PredictionState = { data: null, error: null };
-  const [predictionState, predictionAction, isPredictionPending] =
-    useActionState(getPrediction, predictionInitialState);
+  const [predictionState, predictionAction, isPredictionPending] = useActionState(getPrediction, predictionInitialState);
 
   const drugInfoInitialState: DrugInfoState = { data: null, error: null };
-  const [drugInfoState, drugInfoAction, isDrugInfoPending] = useActionState(
-    getDrugInfoAction,
-    drugInfoInitialState
-  );
+  const [drugInfoState, drugInfoAction, isDrugInfoPending] = useActionState(getDrugInfoAction, drugInfoInitialState);
 
   useEffect(() => {
     if (drugInfoState.data) {
@@ -60,7 +54,6 @@ export default function DeveloperPage() {
     }
   }, [drugInfoState, toast]);
 
-  const [pauliZ, setPauliZ] = useState<string>("[]");
   useEffect(() => {
     const data = [];
     for (let i = 0; i < 10; i++) {
@@ -75,17 +68,6 @@ export default function DeveloperPage() {
     setPauliZ(JSON.stringify(data));
   }, [formValues]);
 
-  const jsCommand = useMemo(() => {
-    return `import { predictDrugActivity } from "@/ai/flows/drug-activity-prediction";
-
-const result = await predictDrugActivity({
-  polarity: ${formValues.polarity.toFixed(1)},
-  molecularWeight: ${formValues.molecularWeight.toFixed(1)},
-  bindingEnergy: ${formValues.bindingEnergy.toFixed(1)}
-});
-
-console.log(result);`;
-  }, [formValues]);
 
   const handleSliderChange =
     (name: keyof typeof formValues) => (value: number[]) => {
@@ -234,24 +216,13 @@ console.log(result);`;
         <div className="space-y-8">
           <Card>
             <CardHeader>
-              <CardTitle>Example API Call (Genkit Server Action)</CardTitle>
+                <CardTitle>Example API Call (cURL)</CardTitle>
+                <CardDescription>
+                    Use this command in your terminal to test a real API endpoint.
+                </CardDescription>
             </CardHeader>
             <CardContent>
-              <Alert className="mb-4 bg-blue-950/20 border-blue-500/30">
-                <Info className="h-4 w-4 text-primary" />
-                <AlertTitle>This is a Server Action</AlertTitle>
-                <AlertDescription>
-                  <p>
-                    This application uses a Genkit Flow as a server-side action.
-                    There is no external API URL or cURL endpoint. All
-                    predictions are executed inside your Next.js backend.
-                  </p>
-                </AlertDescription>
-              </Alert>
-              <p className="text-sm text-muted-foreground mb-2">
-                Use this code inside your Next.js app to call the model:
-              </p>
-              <CodeBlock code={jsCommand} />
+                <CurlBlock {...formValues} pauliZExpectationValues={pauliZ} />
             </CardContent>
           </Card>
 
@@ -268,28 +239,18 @@ console.log(result);`;
                 </div>
               )}
               {predictionState.error && (
-                <Alert variant="destructive">
-                  <Terminal className="h-4 w-4" />
-                  <AlertTitle>Error</AlertTitle>
-                  <AlertDescription>{predictionState.error}</AlertDescription>
-                </Alert>
+                <CodeBlock code={predictionState.error} />
               )}
-              {predictionState.data ? (
-                <CodeBlock
-                  code={JSON.stringify(predictionState.data, null, 2)}
-                />
-              ) : (
-                <CodeBlock
-                  code={JSON.stringify(
-                    {
-                      activityLevel: "High",
-                      reasoning: "Awaiting prediction...",
-                    },
-                    null,
-                    2
-                  )}
-                />
-              )}
+              <CodeBlock
+                code={
+                  predictionState.data
+                    ? JSON.stringify(predictionState.data, null, 2)
+                    : `{
+  "activityLevel": "Awaiting prediction...",
+  "reasoning": "..."
+}`
+                }
+              />
             </CardContent>
           </Card>
         </div>
@@ -297,3 +258,5 @@ console.log(result);`;
     </div>
   );
 }
+
+    
