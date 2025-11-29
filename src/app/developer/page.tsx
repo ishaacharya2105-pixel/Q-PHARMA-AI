@@ -19,9 +19,9 @@ import {
   getDrugInfoAction,
   type DrugInfoState,
 } from "@/app/demo/actions";
-import { CodeBlock } from "@/components/code-block";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
+import { CodeBlock } from "@/components/code-block";
 
 export default function DeveloperPage() {
   const { toast } = useToast();
@@ -231,22 +231,9 @@ export default function DeveloperPage() {
               <p className="text-sm text-muted-foreground mb-4">
                 This application uses a Genkit Flow as a server-side action.
                 There is no external API URL to call. All predictions are
-                executed securely inside your Next.js backend. Use the
-                following pattern to call the model from your application code.
+                executed securely inside your Next.js backend. To call the model,
+                you can import the `predictDrugActivity` function from your application code.
               </p>
-              <CodeBlock
-                code={`
-import { predictDrugActivity } from "@/ai/flows/drug-activity-prediction";
-
-const result = await predictDrugActivity({
-  polarity: ${formValues.polarity.toFixed(2)},
-  molecularWeight: ${formValues.molecularWeight.toFixed(2)},
-  bindingEnergy: ${formValues.bindingEnergy.toFixed(2)},
-  pauliZExpectationValues: "...",
-});
-
-console.log(result);`}
-              />
             </CardContent>
           </Card>
 
@@ -272,7 +259,8 @@ console.log(result);`}
               )}
               {!predictionState.data && !isPending && !predictionState.error && (
                 <p className="text-sm text-muted-foreground">
-                  The model's JSON response will appear here after you execute a call.
+                  The model's JSON response will appear here after you execute a
+                  call.
                 </p>
               )}
             </CardContent>
