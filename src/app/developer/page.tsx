@@ -22,7 +22,6 @@ import {
 import { CodeBlock } from "@/components/code-block";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
-import { CurlBlock } from "@/components/curl-block";
 
 export default function DeveloperPage() {
   const { toast } = useToast();
@@ -223,13 +222,15 @@ export default function DeveloperPage() {
         <div className="space-y-8">
           <Card>
             <CardHeader>
-              <CardTitle>Example API Call (cURL)</CardTitle>
+              <CardTitle>Example API Call</CardTitle>
               <CardDescription>
-                Use this command in your terminal to test a real API endpoint.
+                Use the parameters from the form to construct a request body for your API.
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <CurlBlock {...formValues} pauliZExpectationValues={pauliZ} />
+              <p className="text-sm text-muted-foreground">
+                In a production environment, you would send a POST request to your deployed API endpoint (e.g., a Firebase Cloud Function or Cloud Run service) with a JSON body containing the polarity, molecularWeight, and bindingEnergy values.
+              </p>
             </CardContent>
           </Card>
 
