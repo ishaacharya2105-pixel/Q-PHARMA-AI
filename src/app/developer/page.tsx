@@ -75,23 +75,17 @@ export default function DeveloperPage() {
     setPauliZ(JSON.stringify(data));
   }, [formValues]);
 
-  const curlCommand = useMemo(() => {
-    const API_URL = "predictDrugActivityFlow"; // This is a Genkit flow name, not a URL
-    const requestBody = {
-      ...formValues,
-      pauliZExpectationValues: pauliZ,
-    };
-    return `// This is a simplified representation of calling the Genkit flow.
-// In a real app, you would import and call the function directly.
+  const jsCommand = useMemo(() => {
+    return `import { predictDrugActivity } from "@/ai/flows/drug-activity-prediction";
 
-import { predictDrugActivity } from "@/ai/flows/drug-activity-prediction";
+const result = await predictDrugActivity({
+  polarity: ${formValues.polarity.toFixed(1)},
+  molecularWeight: ${formValues.molecularWeight.toFixed(1)},
+  bindingEnergy: ${formValues.bindingEnergy.toFixed(1)}
+});
 
-const result = await predictDrugActivity(${JSON.stringify(
-      requestBody,
-      null,
-      2
-    )});`;
-  }, [formValues, pauliZ]);
+console.log(result);`;
+  }, [formValues]);
 
   const handleSliderChange =
     (name: keyof typeof formValues) => (value: number[]) => {
@@ -107,8 +101,9 @@ const result = await predictDrugActivity(${JSON.stringify(
           Interactive API Explorer
         </h1>
         <p className="mt-3 max-w-2xl mx-auto text-xl text-foreground/80 sm:mt-4">
-          Test the quantum prediction model in real-time. Adjust the
-          parameters and see the API response.
+          Test the quantum drug-activity model in real time. Adjust the
+          parameters or search for a drug name and see the prediction
+          instantly.
         </p>
       </div>
 
@@ -117,14 +112,16 @@ const result = await predictDrugActivity(${JSON.stringify(
           <CardHeader>
             <CardTitle>API Request</CardTitle>
             <CardDescription>
-              Search for a drug or adjust the input parameters and submit to the model.
+              Enter a drug name or adjust the molecular parameters below. The
+              model will automatically calculate the prediction using the Genkit
+              server action.
             </CardDescription>
           </CardHeader>
           <CardContent>
             <form action={drugInfoAction} className="flex gap-2 mb-6">
               <Input
                 name="drugName"
-                placeholder="e.g., Aspirin, Ibuprofen..."
+                placeholder="e.g., Aspirin, Ibuprofen, Paracetamol"
                 disabled={isPending}
               />
               <Button
@@ -162,6 +159,14 @@ const result = await predictDrugActivity(${JSON.stringify(
                 name="bindingEnergy"
                 value={formValues.bindingEnergy}
               />
+
+              <div className="space-y-2 text-sm text-muted-foreground">
+                <p>
+                  These molecular parameters are generated from the drug you
+                  enter, or you can modify them manually to explore how quantum
+                  features change the prediction.
+                </p>
+              </div>
 
               <div className="space-y-4">
                 <Label htmlFor="polarity">
@@ -229,7 +234,7 @@ const result = await predictDrugActivity(${JSON.stringify(
         <div className="space-y-8">
           <Card>
             <CardHeader>
-              <CardTitle>Example API Call (Genkit)</CardTitle>
+              <CardTitle>Example API Call (Genkit Server Action)</CardTitle>
             </CardHeader>
             <CardContent>
               <Alert className="mb-4 bg-blue-950/20 border-blue-500/30">
@@ -237,43 +242,56 @@ const result = await predictDrugActivity(${JSON.stringify(
                 <AlertTitle>This is a Server Action</AlertTitle>
                 <AlertDescription>
                   <p>
-                    This Next.js application uses Genkit flows as server-side actions.
-                    There is no separate HTTP endpoint to call with cURL. The code below shows how you would call the flow from server-side TypeScript.
+                    This application uses a Genkit Flow as a server-side action.
+                    There is no external API URL or cURL endpoint. All
+                    predictions are executed inside your Next.js backend.
                   </p>
                 </AlertDescription>
               </Alert>
-              <CodeBlock code={curlCommand} />
+              <p className="text-sm text-muted-foreground mb-2">
+                Use this code inside your Next.js app to call the model:
+              </p>
+              <CodeBlock code={jsCommand} />
             </CardContent>
           </Card>
 
-          {(predictionState.data || predictionState.error || isPending) && (
-            <Card>
-              <CardHeader>
-                <CardTitle>API Response</CardTitle>
-                <CardDescription>
-                  Live response from the model.
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                {isPending && !predictionState.data && (
-                  <div className="flex items-center gap-2 text-muted-foreground">
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                    <span>Awaiting response...</span>
-                  </div>
-                )}
-                {predictionState.error && (
-                  <Alert variant="destructive">
-                    <Terminal className="h-4 w-4" />
-                    <AlertTitle>Error</AlertTitle>
-                    <AlertDescription>{predictionState.error}</AlertDescription>
-                  </Alert>
-                )}
-                {predictionState.data && (
-                  <CodeBlock code={JSON.stringify(predictionState.data, null, 2)} />
-                )}
-              </CardContent>
-            </Card>
-          )}
+          <Card>
+            <CardHeader>
+              <CardTitle>API Response</CardTitle>
+              <CardDescription>Live response from the model.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              {isPending && !predictionState.data && (
+                <div className="flex items-center gap-2 text-muted-foreground">
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <span>Awaiting response...</span>
+                </div>
+              )}
+              {predictionState.error && (
+                <Alert variant="destructive">
+                  <Terminal className="h-4 w-4" />
+                  <AlertTitle>Error</AlertTitle>
+                  <AlertDescription>{predictionState.error}</AlertDescription>
+                </Alert>
+              )}
+              {predictionState.data ? (
+                <CodeBlock
+                  code={JSON.stringify(predictionState.data, null, 2)}
+                />
+              ) : (
+                <CodeBlock
+                  code={JSON.stringify(
+                    {
+                      activityLevel: "High",
+                      reasoning: "Awaiting prediction...",
+                    },
+                    null,
+                    2
+                  )}
+                />
+              )}
+            </CardContent>
+          </Card>
         </div>
       </div>
     </div>
