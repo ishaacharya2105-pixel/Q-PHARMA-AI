@@ -2,7 +2,7 @@
 "use client";
 
 import { useState, useActionState, useMemo, useEffect } from "react";
-import { Loader2, Terminal } from "lucide-react";
+import { Loader2, Terminal, Info } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -26,10 +26,11 @@ export default function DeveloperPage() {
     bindingEnergy: -12.5,
   });
 
-  const [state, formAction, isPending] = useActionState(
+  const [state, formAction] = useActionState(
     getPrediction,
     initialState
   );
+    const isPending = false; // Placeholder for isPending state from useActionState if needed later
 
   const [pauliZ, setPauliZ] = useState<string>("[]");
   useEffect(() => {
@@ -47,7 +48,7 @@ export default function DeveloperPage() {
   }, [formValues]);
   
   const curlCommand = useMemo(() => {
-    const API_URL = "/api/predict"; // This is a placeholder
+    const API_URL = "https://us-central1-YOUR_PROJECT_ID.cloudfunctions.net/predict";
     const requestBody = {
        ...formValues,
        pauliZExpectationValues: JSON.parse(pauliZ)
@@ -157,11 +158,15 @@ export default function DeveloperPage() {
           <Card>
             <CardHeader>
               <CardTitle>Example cURL Request</CardTitle>
-              <CardDescription>
-                This is how you would make the API call from your terminal.
-              </CardDescription>
             </CardHeader>
             <CardContent>
+              <Alert className="mb-4 bg-blue-950/20 border-blue-500/30">
+                  <Info className="h-4 w-4 text-primary" />
+                  <AlertTitle>Find your API Endpoint</AlertTitle>
+                  <AlertDescription>
+                    Run <code className="font-mono text-xs bg-muted p-1 rounded-sm">firebase functions:list</code> in your terminal to get your unique function URL and replace the placeholder below.
+                  </AlertDescription>
+              </Alert>
               <CodeBlock code={curlCommand} />
             </CardContent>
           </Card>
