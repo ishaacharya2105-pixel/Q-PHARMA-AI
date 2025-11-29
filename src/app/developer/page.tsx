@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useActionState, useMemo, useEffect } from "react";
+import { useState, useActionState, useEffect } from "react";
 import { Loader2, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -13,11 +13,18 @@ import {
 } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
-import { getPrediction, type PredictionState, getDrugInfoAction, type DrugInfoState } from "@/app/demo/actions";
+import {
+  getPrediction,
+  type PredictionState,
+  getDrugInfoAction,
+  type DrugInfoState,
+} from "@/app/demo/actions";
 import { CodeBlock } from "@/components/code-block";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { CurlBlock } from "@/components/curl-block";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Terminal } from "lucide-react";
 
 export default function DeveloperPage() {
   const { toast } = useToast();
@@ -26,14 +33,18 @@ export default function DeveloperPage() {
     molecularWeight: 450.2,
     bindingEnergy: -12.5,
   });
-  
+
   const [pauliZ, setPauliZ] = useState<string>("[]");
 
   const predictionInitialState: PredictionState = { data: null, error: null };
-  const [predictionState, predictionAction, isPredictionPending] = useActionState(getPrediction, predictionInitialState);
+  const [predictionState, predictionAction, isPredictionPending] =
+    useActionState(getPrediction, predictionInitialState);
 
   const drugInfoInitialState: DrugInfoState = { data: null, error: null };
-  const [drugInfoState, drugInfoAction, isDrugInfoPending] = useActionState(getDrugInfoAction, drugInfoInitialState);
+  const [drugInfoState, drugInfoAction, isDrugInfoPending] = useActionState(
+    getDrugInfoAction,
+    drugInfoInitialState
+  );
 
   useEffect(() => {
     if (drugInfoState.data) {
@@ -68,7 +79,6 @@ export default function DeveloperPage() {
     setPauliZ(JSON.stringify(data));
   }, [formValues]);
 
-
   const handleSliderChange =
     (name: keyof typeof formValues) => (value: number[]) => {
       setFormValues((prev) => ({ ...prev, [name]: value[0] }));
@@ -95,8 +105,7 @@ export default function DeveloperPage() {
             <CardTitle>API Request</CardTitle>
             <CardDescription>
               Enter a drug name or adjust the molecular parameters below. The
-              model will automatically calculate the prediction using the Genkit
-              server action.
+              model will automatically calculate the prediction.
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -216,13 +225,22 @@ export default function DeveloperPage() {
         <div className="space-y-8">
           <Card>
             <CardHeader>
-                <CardTitle>Example API Call (cURL)</CardTitle>
-                <CardDescription>
-                    Use this command in your terminal to test a real API endpoint.
-                </CardDescription>
+              <CardTitle>Example API Call (cURL)</CardTitle>
+              <CardDescription>
+                Use this command in your terminal to test a real API endpoint.
+              </CardDescription>
             </CardHeader>
             <CardContent>
-                <CurlBlock {...formValues} pauliZExpectationValues={pauliZ} />
+              <Alert>
+                <Terminal className="h-4 w-4" />
+                <AlertTitle>Note</AlertTitle>
+                <AlertDescription>
+                  The URL in this example is a placeholder. To get your own API
+                  endpoint, you would typically deploy a backend service (e.g.,
+                  a Firebase Cloud Function or a service on Cloud Run).
+                </AlertDescription>
+              </Alert>
+              <CurlBlock {...formValues} pauliZExpectationValues={pauliZ} />
             </CardContent>
           </Card>
 
@@ -258,5 +276,3 @@ export default function DeveloperPage() {
     </div>
   );
 }
-
-    
