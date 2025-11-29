@@ -9,17 +9,11 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import {
-  Atom,
   ChevronDown,
   CircuitBoard,
   Cpu,
   Dna,
-  FileJson,
   FlaskConical,
-  GraduationCap,
-  Lightbulb,
-  Microscope,
-  Puzzle,
   Scale,
   Thermometer,
   Zap,
