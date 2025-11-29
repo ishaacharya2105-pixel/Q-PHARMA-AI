@@ -1,3 +1,4 @@
+
 import {
   Card,
   CardContent,
@@ -247,3 +248,5 @@ export default function ResearchPage() {
     </div>
   );
 }
+
+    
