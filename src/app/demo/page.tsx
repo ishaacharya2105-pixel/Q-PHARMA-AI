@@ -1,7 +1,6 @@
 "use client";
 
-import { useState, useMemo, useEffect } from "react";
-import { useFormState } from "react-dom";
+import { useState, useMemo, useEffect, useActionState } from "react";
 import { Loader2, Terminal } from "lucide-react";
 import {
   LineChart,
@@ -50,7 +49,7 @@ export default function DemoPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   
   const initialState: PredictionState = { data: null, error: null };
-  const [state, formAction] = useFormState(getPrediction, initialState);
+  const [state, formAction] = useActionState(getPrediction, initialState);
 
   useEffect(() => {
     const data = [];
