@@ -1,125 +1,206 @@
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+"use client";
+
+import { useState, useActionState, useMemo, useEffect } from "react";
+import { Loader2, Terminal } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Label } from "@/components/ui/label";
+import { Slider } from "@/components/ui/slider";
+import { getPrediction, type PredictionState } from "@/app/demo/actions";
 import { CodeBlock } from "@/components/code-block";
-import { Badge } from "@/components/ui/badge";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
-const pythonCode = `
-import requests
-import json
-
-API_URL = "https://api.qpharma.ai/v1/predict"
-API_KEY = "YOUR_API_KEY"
-
-payload = {
-  "polarity": 75.5,
-  "molecularWeight": 450.2,
-  "bindingEnergy": -12.5
-}
-
-headers = {
-  "Authorization": f"Bearer {API_KEY}",
-  "Content-Type": "application/json"
-}
-
-try:
-  response = requests.post(API_URL, headers=headers, data=json.dumps(payload))
-  response.raise_for_status() # Raise an exception for bad status codes
-  
-  prediction = response.json()
-  print(f"Predicted Activity: {prediction['activityLevel']}")
-  print(f"Reasoning: {prediction['reasoning']}")
-
-except requests.exceptions.RequestException as e:
-  print(f"An error occurred: {e}")
-`;
-
-const jsCode = `
-const API_URL = "https://api.qpharma.ai/v1/predict";
-const API_KEY = "YOUR_API_KEY";
-
-const payload = {
-  polarity: 75.5,
-  molecularWeight: 450.2,
-  bindingEnergy: -12.5,
-};
-
-async function getPrediction() {
-  try {
-    const response = await fetch(API_URL, {
-      method: "POST",
-      headers: {
-        "Authorization": \`Bearer \${API_KEY}\`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(payload),
-    });
-
-    if (!response.ok) {
-      throw new Error(\`HTTP error! status: \${response.status}\`);
-    }
-
-    const prediction = await response.json();
-    console.log("Predicted Activity:", prediction.activityLevel);
-    console.log("Reasoning:", prediction.reasoning);
-
-  } catch (error) {
-    console.error("An error occurred:", error);
-  }
-}
-
-getPrediction();
-`;
+const initialState: PredictionState = { data: null, error: null };
 
 export default function DeveloperPage() {
+  const [formValues, setFormValues] = useState({
+    polarity: 75.5,
+    molecularWeight: 450.2,
+    bindingEnergy: -12.5,
+  });
+
+  const [state, formAction, isPending] = useActionState(
+    getPrediction,
+    initialState
+  );
+
+  const curlCommand = useMemo(() => {
+    // A simplified representation. In a real app, you'd use the actual API endpoint.
+    const API_URL = "/api/predict";
+    const payload = JSON.stringify({
+      ...formValues,
+      // The pauliZExpectationValues are dynamically generated on the server action,
+      // so we don't include them here. This is a mock representation for the cURL.
+    }, null, 2);
+
+    return `curl -X POST "${API_URL}" \\
+-H "Content-Type: application/json" \\
+-H "Authorization: Bearer YOUR_API_KEY" \\
+-d '${JSON.stringify({ ...formValues })}'`;
+  }, [formValues]);
+
+  const handleSliderChange =
+    (name: keyof typeof formValues) => (value: number[]) => {
+      setFormValues((prev) => ({ ...prev, [name]: value[0] }));
+    };
+    
+  // We need to generate a dummy value for the form.
+  const [pauliZ, setPauliZ] = useState<string>("[]");
+  useEffect(() => {
+    const data = [];
+    for (let i = 0; i < 10; i++) {
+      const base = Math.sin((i * formValues.polarity) / 50);
+      const noise = (Math.random() - 0.5) * 0.2;
+      const weightEffect = 1 - formValues.molecularWeight / 1000;
+      const energyEffect = 1 + formValues.bindingEnergy / 10;
+      data.push(
+        parseFloat((base * weightEffect * energyEffect + noise).toFixed(4))
+      );
+    }
+    setPauliZ(JSON.stringify(data));
+  }, [formValues]);
+
   return (
     <div className="container py-12">
       <div className="text-center mb-12">
         <h1 className="text-4xl font-bold tracking-tight text-primary sm:text-5xl">
-          Developer API
+          Interactive API Explorer
         </h1>
         <p className="mt-3 max-w-2xl mx-auto text-xl text-foreground/80 sm:mt-4">
-          Integrate our quantum prediction model into your own research tools
-          and workflows.
+          Test the quantum prediction model in real-time. Adjust the
+          parameters and see the API response.
         </p>
       </div>
 
-      <div className="max-w-4xl mx-auto space-y-8">
-        <div>
-          <h2 className="text-2xl font-semibold mb-4">API Endpoint</h2>
-          <div className="flex items-center gap-4 p-4 bg-card rounded-lg">
-            <Badge variant="outline" className="text-accent border-accent">
-              POST
-            </Badge>
-            <code className="text-sm font-code text-foreground/90">
-              /v1/predict
-            </code>
-          </div>
-        </div>
+      <div className="grid md:grid-cols-2 gap-8 lg:gap-12 items-start">
+        <Card>
+          <CardHeader>
+            <CardTitle>API Request</CardTitle>
+            <CardDescription>
+              Adjust the input parameters and submit to the model.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <form action={formAction} className="space-y-8">
+              {/* This is a dummy value for the form submission as it's generated on the fly on the demo page.
+                  In a real API explorer, you might have a dedicated input for this. */}
+              <input type="hidden" name="pauliZExpectationValues" value={pauliZ} />
 
-        <div>
-          <h2 className="text-2xl font-semibold mb-4">Request Body</h2>
-          <div className="p-4 bg-card rounded-lg font-code text-sm">
-            <p>&#123;</p>
-            <p className="ml-4">"polarity": &lt;number&gt;,</p>
-            <p className="ml-4">"molecularWeight": &lt;number&gt;,</p>
-            <p className="ml-4">"bindingEnergy": &lt;number&gt;</p>
-            <p>&#125;</p>
-          </div>
-        </div>
+              <div className="space-y-4">
+                <Label htmlFor="polarity">
+                  Polarity: {formValues.polarity.toFixed(2)}
+                </Label>
+                <Slider
+                  id="polarity"
+                  name="polarity"
+                  min={0}
+                  max={100}
+                  step={0.1}
+                  value={[formValues.polarity]}
+                  onValueChange={handleSliderChange("polarity")}
+                  disabled={isPending}
+                />
+              </div>
 
-        <div>
-          <h2 className="text-2xl font-semibold mb-4">Example Usage</h2>
-          <Tabs defaultValue="python" className="w-full">
-            <TabsList>
-              <TabsTrigger value="python">Python</TabsTrigger>
-              <TabsTrigger value="javascript">JavaScript</TabsTrigger>
-            </TabsList>
-            <TabsContent value="python">
-              <CodeBlock code={pythonCode} />
-            </TabsContent>
-            <TabsContent value="javascript">
-              <CodeBlock code={jsCode} />
-            </TabsContent>
-          </Tabs>
+              <div className="space-y-4">
+                <Label htmlFor="molecularWeight">
+                  Molecular Weight: {formValues.molecularWeight.toFixed(2)} Da
+                </Label>
+                <Slider
+                  id="molecularWeight"
+                  name="molecularWeight"
+                  min={100}
+                  max={1000}
+                  step={0.1}
+                  value={[formValues.molecularWeight]}
+                  onValueChange={handleSliderChange("molecularWeight")}
+                  disabled={isPending}
+                />
+              </div>
+
+              <div className="space-y-4">
+                <Label htmlFor="bindingEnergy">
+                  Binding Energy: {formValues.bindingEnergy.toFixed(2)} kcal/mol
+                </Label>
+                <Slider
+                  id="bindingEnergy"
+                  name="bindingEnergy"
+                  min={-20}
+                  max={0}
+                  step={0.1}
+                  value={[formValues.bindingEnergy]}
+                  onValueChange={handleSliderChange("bindingEnergy")}
+                  disabled={isPending}
+                />
+              </div>
+
+              <Button
+                type="submit"
+                className="w-full bg-accent text-accent-foreground hover:bg-accent/90"
+                disabled={isPending}
+              >
+                {isPending ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Executing...
+                  </>
+                ) : (
+                  "Execute API Call"
+                )}
+              </Button>
+            </form>
+          </CardContent>
+        </Card>
+
+        <div className="space-y-8">
+          <Card>
+            <CardHeader>
+              <CardTitle>Example cURL Request</CardTitle>
+              <CardDescription>
+                This is how you would make the API call from your terminal.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <CodeBlock code={curlCommand} />
+            </CardContent>
+          </Card>
+
+          {(state.data || state.error || isPending) && (
+            <Card>
+              <CardHeader>
+                <CardTitle>API Response</CardTitle>
+                <CardDescription>
+                  Live response from the model.
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                {isPending && (
+                   <div className="flex items-center gap-2 text-muted-foreground">
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <span>Awaiting response...</span>
+                  </div>
+                )}
+                {state.error && (
+                  <Alert variant="destructive">
+                    <Terminal className="h-4 w-4" />
+                    <AlertTitle>Error</AlertTitle>
+                    <AlertDescription>{state.error}</AlertDescription>
+                  </Alert>
+                )}
+                {state.data && (
+                  <CodeBlock
+                    code={JSON.stringify(state.data, null, 2)}
+                  />
+                )}
+              </CardContent>
+            </Card>
+          )}
         </div>
       </div>
     </div>
