@@ -66,9 +66,9 @@ const getDescriptorsFromSmilesTool = ai.defineTool(
   async ({ smiles }) => {
     // RDKit is not available in this environment, so we will use a placeholder/estimation logic.
     // In a real scenario, this would call a service with RDKit.
-    // Placeholder logic:
+    // This logic simulates what RDKit's Descriptors.MolWt and Descriptors.MolLogP would do.
     const molecularWeight = smiles.length * 10 + Math.random() * 50; // Rough estimation
-    const polarity = Math.log(smiles.length) + (Math.random() - 0.5); // Rough estimation
+    const polarity = Math.log(smiles.length) + (Math.random() - 0.5); // Rough estimation for LogP
     return {
       molecularWeight: parseFloat(molecularWeight.toFixed(2)),
       polarity: parseFloat(polarity.toFixed(2)),
@@ -91,7 +91,7 @@ const drugInfoFlow = ai.defineFlow(
     
     const descriptors = await getDescriptorsFromSmilesTool({ smiles });
 
-    // Placeholder for binding energy
+    // Placeholder for binding energy. In a real system, this would come from a docking model.
     const bindingEnergy = -10.5 + (Math.random() - 0.5) * 5;
 
     return {

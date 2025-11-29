@@ -9,9 +9,9 @@ import {
 import { getDrugInfo, DrugInfoOutput } from "@/ai/flows/drug-info";
 
 const predictionSchema = z.object({
-  polarity: z.number(),
-  molecularWeight: z.number(),
-  bindingEnergy: z.number(),
+  polarity: z.coerce.number(),
+  molecularWeight: z.coerce.number(),
+  bindingEnergy: z.coerce.number(),
   pauliZExpectationValues: z.string(),
 });
 
@@ -25,12 +25,12 @@ export async function getPrediction(
   formData: FormData
 ): Promise<PredictionState> {
   const validatedFields = predictionSchema.safeParse({
-    polarity: parseFloat(formData.get("polarity") as string),
-    molecularWeight: parseFloat(formData.get("molecularWeight") as string),
-    bindingEnergy: parseFloat(formData.get("bindingEnergy") as string),
-    pauliZExpectationValues: formData.get("pauliZExpectationValues") as string,
+    polarity: formData.get("polarity"),
+    molecularWeight: formData.get("molecularWeight"),
+    bindingEnergy: formData.get("bindingEnergy"),
+    pauliZExpectationValues: formData.get("pauliZExpectationValues"),
   });
-
+  
   if (!validatedFields.success) {
     return {
       data: null,

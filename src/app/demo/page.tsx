@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useActionState, useOptimistic } from "react";
+import { useState, useEffect, useActionState } from "react";
 import { Loader2, Terminal, Search } from "lucide-react";
 import {
   LineChart,
