@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useActionState, useMemo, useEffect } from "react";
@@ -26,11 +25,10 @@ export default function DeveloperPage() {
     bindingEnergy: -12.5,
   });
 
-  const [state, formAction] = useActionState(
+  const [state, formAction, isPending] = useActionState(
     getPrediction,
     initialState
   );
-    const isPending = false; // Placeholder for isPending state from useActionState if needed later
 
   const [pauliZ, setPauliZ] = useState<string>("[]");
   useEffect(() => {
@@ -46,17 +44,22 @@ export default function DeveloperPage() {
     }
     setPauliZ(JSON.stringify(data));
   }, [formValues]);
-  
+
   const curlCommand = useMemo(() => {
-    const API_URL = "https://us-central1-YOUR_PROJECT_ID.cloudfunctions.net/predict";
+    const API_URL =
+      "https://us-central1-YOUR_PROJECT_ID.cloudfunctions.net/predictDrugActivityFlow";
     const requestBody = {
-       ...formValues,
-       pauliZExpectationValues: JSON.parse(pauliZ)
+      ...formValues,
+      pauliZExpectationValues: pauliZ,
     };
     return `curl -X POST "${API_URL}" \\
 -H "Content-Type: application/json" \\
 -H "Authorization: Bearer YOUR_API_KEY" \\
--d '${JSON.stringify(requestBody, null, 2)}'`;
+-d '${JSON.stringify(
+      { data: requestBody },
+      null,
+      2
+    )}'`;
   }, [formValues, pauliZ]);
 
   const handleSliderChange =
@@ -86,10 +89,26 @@ export default function DeveloperPage() {
           </CardHeader>
           <CardContent>
             <form action={formAction} className="space-y-8">
-              <input type="hidden" name="pauliZExpectationValues" value={pauliZ} />
-              <input type="hidden" name="polarity" value={formValues.polarity} />
-              <input type="hidden" name="molecularWeight" value={formValues.molecularWeight} />
-              <input type="hidden" name="bindingEnergy" value={formValues.bindingEnergy} />
+              <input
+                type="hidden"
+                name="pauliZExpectationValues"
+                value={pauliZ}
+              />
+              <input
+                type="hidden"
+                name="polarity"
+                value={formValues.polarity}
+              />
+              <input
+                type="hidden"
+                name="molecularWeight"
+                value={formValues.molecularWeight}
+              />
+              <input
+                type="hidden"
+                name="bindingEnergy"
+                value={formValues.bindingEnergy}
+              />
 
               <div className="space-y-4">
                 <Label htmlFor="polarity">
@@ -161,11 +180,27 @@ export default function DeveloperPage() {
             </CardHeader>
             <CardContent>
               <Alert className="mb-4 bg-blue-950/20 border-blue-500/30">
-                  <Info className="h-4 w-4 text-primary" />
-                  <AlertTitle>Find your API Endpoint</AlertTitle>
-                  <AlertDescription>
-                    Run <code className="font-mono text-xs bg-muted p-1 rounded-sm">firebase functions:list</code> in your terminal to get your unique function URL and replace the placeholder below.
-                  </AlertDescription>
+                <Info className="h-4 w-4 text-primary" />
+                <AlertTitle>Find your API Endpoint</AlertTitle>
+                <AlertDescription>
+                  <p className="mb-2">
+                    To test with cURL, you need your unique Firebase Function
+                    URL.
+                  </p>
+                  <ol className="list-decimal pl-5 space-y-1 text-xs">
+                    <li>
+                      In your terminal, run the command:
+                      <br />
+                      <code className="font-mono text-xs bg-muted p-1 rounded-sm">
+                        firebase functions:list
+                      </code>
+                    </li>
+                    <li>Copy the URL for the 'predictDrugActivityFlow' function.</li>
+                    <li>
+                      Replace the placeholder URL in the command below.
+                    </li>
+                  </ol>
+                </AlertDescription>
               </Alert>
               <CodeBlock code={curlCommand} />
             </CardContent>
@@ -181,7 +216,7 @@ export default function DeveloperPage() {
               </CardHeader>
               <CardContent>
                 {isPending && (
-                   <div className="flex items-center gap-2 text-muted-foreground">
+                  <div className="flex items-center gap-2 text-muted-foreground">
                     <Loader2 className="h-4 w-4 animate-spin" />
                     <span>Awaiting response...</span>
                   </div>
@@ -194,9 +229,7 @@ export default function DeveloperPage() {
                   </Alert>
                 )}
                 {state.data && (
-                  <CodeBlock
-                    code={JSON.stringify(state.data, null, 2)}
-                  />
+                  <CodeBlock code={JSON.stringify(state.data, null, 2)} />
                 )}
               </CardContent>
             </Card>
