@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useActionState, useMemo, useEffect } from "react";
-import { Loader2, Terminal, Info } from "lucide-react";
+import { Loader2, Terminal, Info, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -12,23 +12,53 @@ import {
 } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
-import { getPrediction, type PredictionState } from "@/app/demo/actions";
+import {
+  getPrediction,
+  type PredictionState,
+  getDrugInfoAction,
+  type DrugInfoState,
+} from "@/app/demo/actions";
 import { CodeBlock } from "@/components/code-block";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-
-const initialState: PredictionState = { data: null, error: null };
+import { Input } from "@/components/ui/input";
+import { useToast } from "@/hooks/use-toast";
 
 export default function DeveloperPage() {
+  const { toast } = useToast();
   const [formValues, setFormValues] = useState({
     polarity: 75.5,
     molecularWeight: 450.2,
     bindingEnergy: -12.5,
   });
 
-  const [state, formAction, isPending] = useActionState(
-    getPrediction,
-    initialState
+  const predictionInitialState: PredictionState = { data: null, error: null };
+  const [predictionState, predictionAction, isPredictionPending] =
+    useActionState(getPrediction, predictionInitialState);
+
+  const drugInfoInitialState: DrugInfoState = { data: null, error: null };
+  const [drugInfoState, drugInfoAction, isDrugInfoPending] = useActionState(
+    getDrugInfoAction,
+    drugInfoInitialState
   );
+
+  useEffect(() => {
+    if (drugInfoState.data) {
+      setFormValues((prev) => ({
+        ...prev,
+        polarity: drugInfoState.data?.polarity ?? prev.polarity,
+        molecularWeight:
+          drugInfoState.data?.molecularWeight ?? prev.molecularWeight,
+        bindingEnergy: drugInfoState.data?.bindingEnergy ?? prev.bindingEnergy,
+      }));
+    }
+    if (drugInfoState.error) {
+      toast({
+        variant: "destructive",
+        title: "Error fetching drug data",
+        description: drugInfoState.error,
+      });
+    }
+  }, [drugInfoState, toast]);
 
   const [pauliZ, setPauliZ] = useState<string>("[]");
   useEffect(() => {
@@ -46,26 +76,29 @@ export default function DeveloperPage() {
   }, [formValues]);
 
   const curlCommand = useMemo(() => {
-    const API_URL =
-      "https://us-central1-YOUR_PROJECT_ID.cloudfunctions.net/predictDrugActivityFlow";
+    const API_URL = "predictDrugActivityFlow"; // This is a Genkit flow name, not a URL
     const requestBody = {
       ...formValues,
       pauliZExpectationValues: pauliZ,
     };
-    return `curl -X POST "${API_URL}" \\
--H "Content-Type: application/json" \\
--H "Authorization: Bearer YOUR_API_KEY" \\
--d '${JSON.stringify(
-      { data: requestBody },
+    return `// This is a simplified representation of calling the Genkit flow.
+// In a real app, you would import and call the function directly.
+
+import { predictDrugActivity } from "@/ai/flows/drug-activity-prediction";
+
+const result = await predictDrugActivity(${JSON.stringify(
+      requestBody,
       null,
       2
-    )}'`;
+    )});`;
   }, [formValues, pauliZ]);
 
   const handleSliderChange =
     (name: keyof typeof formValues) => (value: number[]) => {
       setFormValues((prev) => ({ ...prev, [name]: value[0] }));
     };
+
+  const isPending = isPredictionPending || isDrugInfoPending;
 
   return (
     <div className="container py-12">
@@ -84,11 +117,31 @@ export default function DeveloperPage() {
           <CardHeader>
             <CardTitle>API Request</CardTitle>
             <CardDescription>
-              Adjust the input parameters and submit to the model.
+              Search for a drug or adjust the input parameters and submit to the model.
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <form action={formAction} className="space-y-8">
+            <form action={drugInfoAction} className="flex gap-2 mb-6">
+              <Input
+                name="drugName"
+                placeholder="e.g., Aspirin, Ibuprofen..."
+                disabled={isPending}
+              />
+              <Button
+                type="submit"
+                variant="outline"
+                size="icon"
+                disabled={isPending}
+              >
+                {isDrugInfoPending ? (
+                  <Loader2 className="animate-spin" />
+                ) : (
+                  <Search />
+                )}
+                <span className="sr-only">Search</span>
+              </Button>
+            </form>
+            <form action={predictionAction} className="space-y-8">
               <input
                 type="hidden"
                 name="pauliZExpectationValues"
@@ -176,37 +229,24 @@ export default function DeveloperPage() {
         <div className="space-y-8">
           <Card>
             <CardHeader>
-              <CardTitle>Example cURL Request</CardTitle>
+              <CardTitle>Example API Call (Genkit)</CardTitle>
             </CardHeader>
             <CardContent>
               <Alert className="mb-4 bg-blue-950/20 border-blue-500/30">
                 <Info className="h-4 w-4 text-primary" />
-                <AlertTitle>Find your API Endpoint</AlertTitle>
+                <AlertTitle>This is a Server Action</AlertTitle>
                 <AlertDescription>
-                  <p className="mb-2">
-                    To test with cURL, you need your unique Firebase Function
-                    URL.
+                  <p>
+                    This Next.js application uses Genkit flows as server-side actions.
+                    There is no separate HTTP endpoint to call with cURL. The code below shows how you would call the flow from server-side TypeScript.
                   </p>
-                  <ol className="list-decimal pl-5 space-y-1 text-xs">
-                    <li>
-                      In your terminal, run the command:
-                      <br />
-                      <code className="font-mono text-xs bg-muted p-1 rounded-sm">
-                        firebase functions:list
-                      </code>
-                    </li>
-                    <li>Copy the URL for the 'predictDrugActivityFlow' function.</li>
-                    <li>
-                      Replace the placeholder URL in the command below.
-                    </li>
-                  </ol>
                 </AlertDescription>
               </Alert>
               <CodeBlock code={curlCommand} />
             </CardContent>
           </Card>
 
-          {(state.data || state.error || isPending) && (
+          {(predictionState.data || predictionState.error || isPending) && (
             <Card>
               <CardHeader>
                 <CardTitle>API Response</CardTitle>
@@ -215,21 +255,21 @@ export default function DeveloperPage() {
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                {isPending && (
+                {isPending && !predictionState.data && (
                   <div className="flex items-center gap-2 text-muted-foreground">
                     <Loader2 className="h-4 w-4 animate-spin" />
                     <span>Awaiting response...</span>
                   </div>
                 )}
-                {state.error && (
+                {predictionState.error && (
                   <Alert variant="destructive">
                     <Terminal className="h-4 w-4" />
                     <AlertTitle>Error</AlertTitle>
-                    <AlertDescription>{state.error}</AlertDescription>
+                    <AlertDescription>{predictionState.error}</AlertDescription>
                   </Alert>
                 )}
-                {state.data && (
-                  <CodeBlock code={JSON.stringify(state.data, null, 2)} />
+                {predictionState.data && (
+                  <CodeBlock code={JSON.stringify(predictionState.data, null, 2)} />
                 )}
               </CardContent>
             </Card>
