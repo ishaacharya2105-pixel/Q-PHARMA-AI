@@ -224,13 +224,29 @@ export default function DeveloperPage() {
             <CardHeader>
               <CardTitle>Example API Call</CardTitle>
               <CardDescription>
-                Use the parameters from the form to construct a request body for your API.
+                How to call the prediction model from your code.
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <p className="text-sm text-muted-foreground">
-                In a production environment, you would send a POST request to your deployed API endpoint (e.g., a Firebase Cloud Function or Cloud Run service) with a JSON body containing the polarity, molecularWeight, and bindingEnergy values.
+              <p className="text-sm text-muted-foreground mb-4">
+                This application uses a Genkit Flow as a server-side action.
+                There is no external API URL to call. All predictions are
+                executed securely inside your Next.js backend. Use the
+                following pattern to call the model from your application code.
               </p>
+              <CodeBlock
+                code={`
+import { predictDrugActivity } from "@/ai/flows/drug-activity-prediction";
+
+const result = await predictDrugActivity({
+  polarity: ${formValues.polarity.toFixed(2)},
+  molecularWeight: ${formValues.molecularWeight.toFixed(2)},
+  bindingEnergy: ${formValues.bindingEnergy.toFixed(2)},
+  pauliZExpectationValues: "...",
+});
+
+console.log(result);`}
+              />
             </CardContent>
           </Card>
 
@@ -249,16 +265,16 @@ export default function DeveloperPage() {
               {predictionState.error && (
                 <CodeBlock code={predictionState.error} />
               )}
-              <CodeBlock
-                code={
-                  predictionState.data
-                    ? JSON.stringify(predictionState.data, null, 2)
-                    : `{
-  "activityLevel": "Awaiting prediction...",
-  "reasoning": "..."
-}`
-                }
-              />
+              {predictionState.data && (
+                <CodeBlock
+                  code={JSON.stringify(predictionState.data, null, 2)}
+                />
+              )}
+              {!predictionState.data && !isPending && !predictionState.error && (
+                <p className="text-sm text-muted-foreground">
+                  The model's JSON response will appear here after you execute a call.
+                </p>
+              )}
             </CardContent>
           </Card>
         </div>
