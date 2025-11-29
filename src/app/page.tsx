@@ -3,7 +3,6 @@ import Link from "next/link";
 import { HeroAnimation } from "@/components/hero-animation";
 import { Cpu, Dna, Zap } from "lucide-react";
 import Image from "next/image";
-import placeholderImages from "@/lib/placeholder-images.json";
 
 const featureCards = [
   {
@@ -25,10 +24,6 @@ const featureCards = [
       "Combining the strengths of quantum and classical computing for optimal performance and accuracy.",
   },
 ];
-
-const partners = placeholderImages.placeholderImages.filter((p) =>
-  p.id.startsWith("partner-")
-);
 
 export default function Home() {
   return (
@@ -95,37 +90,6 @@ export default function Home() {
                   <h3 className="text-lg font-bold">{title}</h3>
                   <p className="text-sm text-foreground/80">{description}</p>
                 </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section id="partners" className="w-full py-12 md:py-24">
-        <div className="container grid items-center justify-center gap-4 px-4 text-center md:px-6">
-          <div className="space-y-3">
-            <h2 className="text-3xl font-bold tracking-tighter md:text-4xl/tight">
-              Our Research Partners & Collaborators
-            </h2>
-            <p className="mx-auto max-w-[600px] text-foreground/80 md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
-              We are proud to work with leading institutions at the forefront of
-              quantum research.
-            </p>
-          </div>
-          <div className="flex flex-wrap justify-center items-center gap-8 md:gap-12 lg:gap-16 mt-8">
-            {partners.map((partner) => (
-              <div
-                key={partner.id}
-                className="grayscale hover:grayscale-0 transition-all opacity-60 hover:opacity-100"
-              >
-                <Image
-                  src={partner.imageUrl}
-                  alt={partner.description}
-                  width={140}
-                  height={70}
-                  className="object-contain"
-                  data-ai-hint={partner.imageHint}
-                />
               </div>
             ))}
           </div>
