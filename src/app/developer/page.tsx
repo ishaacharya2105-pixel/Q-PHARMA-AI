@@ -36,7 +36,7 @@ export default function DeveloperPage() {
     return `curl -X POST "${API_URL}" \\
 -H "Content-Type: application/json" \\
 -H "Authorization: Bearer YOUR_API_KEY" \\
--d '${JSON.stringify({ ...formValues })}'`;
+-d '${JSON.stringify({ ...formValues, pauliZExpectationValues: "[...]" })}'`;
   }, [formValues]);
 
   const handleSliderChange =
