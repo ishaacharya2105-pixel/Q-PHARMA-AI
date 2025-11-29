@@ -9,7 +9,6 @@ const navLinks = [
   { href: "/demo", label: "Demo", icon: TestTube2 },
   { href: "/design", label: "Design", icon: PencilRuler },
   { href: "/research", label: "Research", icon: Beaker },
-  { href: "/developer", label: "API", icon: Code },
 ];
 
 export function Header() {
