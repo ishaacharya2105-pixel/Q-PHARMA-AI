@@ -46,10 +46,9 @@ export default function DemoPage() {
     bindingEnergy: -5,
   });
   const [chartData, setChartData] = useState<Array<{step: number; value: number}>>([]);
-  const [isSubmitting, setIsSubmitting] = useState(false);
   
   const initialState: PredictionState = { data: null, error: null };
-  const [state, formAction] = useActionState(getPrediction, initialState);
+  const [state, formAction, isPending] = useActionState(getPrediction, initialState);
 
   useEffect(() => {
     const data = [];
@@ -72,24 +71,16 @@ export default function DemoPage() {
       setFormValues((prev) => ({ ...prev, [name]: value[0] }));
     };
 
-  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    setIsSubmitting(true);
     const formData = new FormData(event.currentTarget);
     formData.set(
       "pauliZExpectationValues",
       JSON.stringify(chartData.map((d) => d.value))
     );
     formAction(formData);
-    // The useActionState hook manages the pending state, so we can remove this line.
-    // setIsSubmitting(false);
   };
   
-  // useActionState provides a pending state, let's use it.
-  useEffect(() => {
-    setIsSubmitting(false);
-  }, [state]);
-
 
   return (
     <div className="container py-12">
@@ -125,7 +116,7 @@ export default function DemoPage() {
                   step={0.1}
                   value={[formValues.polarity]}
                   onValueChange={handleSliderChange("polarity")}
-                  disabled={isSubmitting}
+                  disabled={isPending}
                 />
               </div>
 
@@ -141,7 +132,7 @@ export default function DemoPage() {
                   step={1}
                   value={[formValues.molecularWeight]}
                   onValueChange={handleSliderChange("molecularWeight")}
-                  disabled={isSubmitting}
+                  disabled={isPending}
                 />
               </div>
 
@@ -157,16 +148,16 @@ export default function DemoPage() {
                   step={0.1}
                   value={[formValues.bindingEnergy]}
                   onValueChange={handleSliderChange("bindingEnergy")}
-                  disabled={isSubmitting}
+                  disabled={isPending}
                 />
               </div>
 
               <Button
                 type="submit"
                 className="w-full bg-accent text-accent-foreground hover:bg-accent/90"
-                disabled={isSubmitting}
+                disabled={isPending}
               >
-                {isSubmitting ? (
+                {isPending ? (
                   <>
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                     Analyzing...
