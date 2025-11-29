@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useEffect, useActionState } from "react";
+import { useState, useEffect, useActionState } from "react";
 import { Loader2, Terminal } from "lucide-react";
 import {
   LineChart,
@@ -80,9 +80,16 @@ export default function DemoPage() {
       "pauliZExpectationValues",
       JSON.stringify(chartData.map((d) => d.value))
     );
-    await formAction(formData);
-    setIsSubmitting(false);
+    formAction(formData);
+    // The useActionState hook manages the pending state, so we can remove this line.
+    // setIsSubmitting(false);
   };
+  
+  // useActionState provides a pending state, let's use it.
+  useEffect(() => {
+    setIsSubmitting(false);
+  }, [state]);
+
 
   return (
     <div className="container py-12">
