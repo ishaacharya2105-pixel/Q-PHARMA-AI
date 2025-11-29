@@ -23,8 +23,6 @@ import { CodeBlock } from "@/components/code-block";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { CurlBlock } from "@/components/curl-block";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Terminal } from "lucide-react";
 
 export default function DeveloperPage() {
   const { toast } = useToast();
@@ -34,7 +32,7 @@ export default function DeveloperPage() {
     bindingEnergy: -12.5,
   });
 
-  const [pauliZ, setPauliZ] = useState<string>("[]");
+  const [pauliZ, setPauliZ] = useState("[]");
 
   const predictionInitialState: PredictionState = { data: null, error: null };
   const [predictionState, predictionAction, isPredictionPending] =
